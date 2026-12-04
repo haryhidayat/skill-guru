@@ -1,28 +1,19 @@
 /**
- * ============================================================================
- * SEDEKAH KILAT GURU (SKIL GURU) — KONFIGURASI FRONTEND
- * ============================================================================
- * File ini menyimpan konfigurasi utama dan alamat backend Google Apps Script.
- * ============================================================================
+ * SKIL GURU v2 — KONFIGURASI FRONTEND
+ * File ini TIDAK berisi rahasia apa pun. PIN & token disimpan di server (Script Properties).
+ *
+ * GAS_URL: isi dengan URL Web App (/exec) hasil Deploy Google Apps Script.
+ *          Jika dikosongkan, aplikasi berjalan dalam MODE DEMO (data contoh di browser).
  */
-
 const APP_CONFIG = {
-  // Ganti URL di bawah ini dengan URL Web App (/exec) dari hasil Deploy Google Apps Script Anda.
-  // Contoh: 'https://script.google.com/macros/s/AKfycbx.../exec'
-  GAS_URL: 'https://script.google.com/macros/s/AKfycbz6NOh3TQng5GMb3UBsJ2kTeXYE4-Nq5HKWkzd2uANl3hiKRTpgs0EgWnWYfKjsFU3P2g/exec',
+  GAS_URL: '',
 
-  // Informasi Sekolah & Aplikasi
-  APP_NAME: 'Sedekah Kilat Guru',
-  APP_CODE: 'SKIL Guru',
+  APP_NAME: 'SKIL Guru',
+  APP_FULL_NAME: 'Sedekah Kilat Guru',
   SCHOOL_NAME: 'SDIT Al-Multazam',
-  TAGLINE: 'Rekapitulasi Dana Sosial Kilat & Solidaritas',
+  ADMIN_NAME: 'Bu Rina',
+  VERSION: '2.0.0',
 
-  // Pengaturan Kompresi Foto (Canvas Klien)
-  COMPRESSION: {
-    MAX_WIDTH: 1080, // Resolusi lebar maksimal foto nota
-    QUALITY: 0.70    // Kompresi JPEG 70% (mengurangi ukuran ~90% tanpa pecah)
-  },
-
-  // Target Mata Uang
-  CURRENCY_PREFIX: 'Rp '
+  FOTO: { MAX_WIDTH: 1080, QUALITY: 0.7 },
+  REQUEST_TIMEOUT_MS: 45000
 };

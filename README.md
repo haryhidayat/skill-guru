@@ -1,29 +1,30 @@
-# Sedekah Kilat Guru (SKIL Guru) — Frontend Web App
+# Sedekah Kilat Guru (SKIL Guru) v2
 
-Aplikasi web pencatatan dana sosial dan sedekah guru di lingkungan sekolah dengan arsitektur **GAS-PRO-API** (Google Apps Script REST API + Frontend Native GitHub Pages).
+Aplikasi web **mobile-first** untuk mencatat kas sosial guru SDIT Al-Multazam: infaq/sedekah yang masuk dan santunan yang keluar, lengkap dengan foto bukti.
 
-## 📁 Struktur Berkas
+- **Frontend**: HTML/CSS/JS murni di GitHub Pages (repo ini).
+- **Backend**: Google Apps Script sebagai REST API JSON + Google Sheets & Drive (kode backend tidak disimpan di repo publik ini).
+- **Akses**: Admin masuk dengan PIN (diperiksa di server); Kepala Sekolah memakai link khusus tanpa PIN yang hanya bisa melihat.
+- **Tampilan**: kartu saldo, menu bawah dengan tombol Catat di tengah, struk transaksi, laporan donat per kategori, mode terang & gelap.
+
+## Struktur
 
 ```
-skil-guru/
-├── index.html        # File utama antarmuka (Root GitHub Pages)
-├── README.md         # Dokumentasi ini
-├── css/
-│   └── style.css     # Sistem desain Solidarity Glass / Cool Blue Glassmorphism
-└── js/
-    ├── config.js     # Alamat endpoint GAS_URL dan parameter sekolah
-    ├── api.js        # Klien API REST fetch() CORS-Safe
-    └── app.js        # Controller aplikasi, filter, kompresi foto & Chart.js
+index.html          # kerangka satu halaman
+css/style.css       # sistem desain (token warna terang/gelap)
+js/config.js        # GAS_URL & nama sekolah (tanpa rahasia)
+js/util.js          # pembuat elemen aman, format Rupiah/tanggal, kompres foto
+js/icons.js         # ikon SVG
+js/api.js           # klien API (POST text/plain, tanpa preflight CORS)
+js/demo.js          # server tiruan untuk Mode Demo (GAS_URL kosong)
+js/screens.js       # Beranda, Riwayat, Struk, Laporan, Pengaturan, Kategori
+js/forms.js         # lembar bawah, form transaksi & kategori
+js/app.js           # router, sesi, tema, layar PIN
+PANDUAN-INSTALASI.md
 ```
 
-## ⚙️ Cara Menghubungkan Backend
+## Mencoba
 
-1. Buka file `js/config.js`.
-2. Masukkan URL Web App Google Apps Script hasil deploy ke variabel `GAS_URL`:
-   ```javascript
-   const APP_CONFIG = {
-     GAS_URL: 'https://script.google.com/macros/s/AKfycbx.../exec',
-     ...
-   };
-   ```
-3. Simpan dan push ke GitHub Pages!
+Buka `index.html` lewat server lokal (mis. `python3 -m http.server`). Selama `GAS_URL` kosong, aplikasi berjalan dalam **Mode Demo** — PIN `1234`, link pantau `?k=demo`.
+
+Panduan pemasangan lengkap: [PANDUAN-INSTALASI.md](PANDUAN-INSTALASI.md).

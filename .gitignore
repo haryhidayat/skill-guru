@@ -3,3 +3,6 @@ migrasi/
 
 # Dokumen PRD berisi info internal — tidak di-push ke repo publik
 docs/
+
+# Kode backend Apps Script — disalin manual ke editor GAS, tidak di repo publik
+backend/
