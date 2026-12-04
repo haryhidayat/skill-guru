@@ -544,3 +544,7 @@ button.card.mini:active { transform: scale(.98); }
 .credit .heart { color: #E11D48; }
 .credit.on-dark { color: rgba(255, 255, 255, .55); margin-top: 18px; }
 .credit.on-dark b { color: rgba(255, 255, 255, .85); }
+.unduh-card { padding: 14px; }
+.unduh-row { display: flex; gap: 8px; align-items: center; margin-top: 6px; }
+.unduh-row .select { flex: 1; min-width: 0; }
+.unduh-row .btn { flex: none; height: 44px; white-space: nowrap; }

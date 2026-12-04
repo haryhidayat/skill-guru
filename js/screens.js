@@ -337,7 +337,9 @@ Screens.laporan = function () {
       h('div', { class: 'card mini' }, h('div', { class: 'mini-label' }, h('span', { class: 'dot dot-out' }, icon('arrow-out')), 'Total Keluar'), h('div', { class: 'mini-value num out' }, Fmt.rupiah(s.totalKeluar)))),
     h('p', { class: 'hint', style: { textAlign: 'center' } }, 'Seluruh data sejak awal pencatatan'));
 
-  if (!rows.length) return [header, ringkas, h('section', { class: 'section' }, h('div', { class: 'card' }, emptyState('pie', 'Belum ada pengeluaran', 'Grafik muncul setelah ada pengeluaran tercatat.')))];
+  const unduh = laporanUnduh(d);
+
+  if (!rows.length) return [header, ringkas, unduh, h('section', { class: 'section' }, h('div', { class: 'card' }, emptyState('pie', 'Belum ada pengeluaran', 'Grafik muncul setelah ada pengeluaran tercatat.')))];
 
   // Donat SVG: lingkaran keliling 100 agar persen = panjang busur
   const NS = 'http://www.w3.org/2000/svg';
@@ -376,8 +378,90 @@ Screens.laporan = function () {
         h('div', { class: 'donut-center' }, h('div', null, h('small', null, 'Total Pengeluaran'), h('strong', { class: 'num' }, Fmt.rupiah(total))))),
       legend));
 
-  return [header, ringkas, chart];
+  return [header, ringkas, unduh, chart];
 };
+
+// ---------- Unduh Excel (pemasukan & pengeluaran di kolom terpisah) ----------
+function laporanUnduh(d) {
+  const bulanSet = [...new Set(d.transaksi.map((t) => t.tanggal.slice(0, 7)))].sort().reverse();
+  const tahunSet = [...new Set(bulanSet.map((b) => b.slice(0, 4)))];
+  const namaBulan = (ym) => Fmt.parse(ym + '-01').toLocaleDateString('id-ID', { month: 'long', year: 'numeric' });
+  if (!State.periodeUnduh) State.periodeUnduh = 'all';
+  const sel = h('select', { class: 'select', id: 'periode-unduh', 'aria-label': 'Periode laporan', onchange: (e) => { State.periodeUnduh = e.target.value; } },
+    h('option', { value: 'all' }, 'Semua data'),
+    h('optgroup', { label: 'Per tahun' }, tahunSet.map((y) => h('option', { value: y }, 'Tahun ' + y))),
+    h('optgroup', { label: 'Per bulan' }, bulanSet.map((b) => h('option', { value: b }, namaBulan(b)))));
+  sel.value = State.periodeUnduh;
+  const btn = h('button', { type: 'button', class: 'btn btn-primary', disabled: !d.transaksi.length }, icon('download'), 'Unduh Excel');
+  btn.addEventListener('click', () => {
+    try {
+      const p = sel.value;
+      const label = p === 'all' ? 'Semua data' : p.length === 4 ? 'Tahun ' + p : namaBulan(p);
+      Xlsx.download(buatExcelLaporan(d, p, label), 'SKIL-Guru_Laporan_' + (p === 'all' ? 'Semua' : p) + '.xlsx');
+      toast('Excel diunduh: ' + label);
+    } catch (e) { console.error(e); toast('Gagal membuat file Excel.', 'error'); }
+  });
+  return h('section', { class: 'section' },
+    h('div', { class: 'section-head' }, h('h2', null, 'Unduh Laporan Excel')),
+    h('div', { class: 'card unduh-card' },
+      h('label', { class: 'label', for: 'periode-unduh' }, 'Periode'),
+      h('div', { class: 'unduh-row' }, sel, btn),
+      h('p', { class: 'hint', style: { margin: '8px 0 0' } }, 'Kolom Pemasukan dan Pengeluaran dipisah, lengkap dengan saldo berjalan dan rekap per kategori.')));
+}
+
+function buatExcelLaporan(d, periode, label) {
+  const cocok = (t) => periode === 'all' || t.tanggal.startsWith(periode);
+  const urut = d.transaksi.slice().sort((a, b) => (a.tanggal === b.tanggal ? (a.id < b.id ? -1 : 1) : (a.tanggal < b.tanggal ? -1 : 1)));
+  let saldo = 0;
+  urut.forEach((t) => { if (!cocok(t) && t.tanggal < (periode === 'all' ? '' : periode)) saldo += t.tipe === 'Masuk' ? t.nominal : -t.nominal; });
+  const saldoAwal = saldo;
+  const isi = urut.filter(cocok);
+
+  const N = (v, s) => ({ v, t: 'n', s });
+  const rows = [
+    [{ v: 'Laporan Kas ' + APP_CONFIG.APP_NAME + ' — ' + APP_CONFIG.SCHOOL_NAME, s: 5 }],
+    [{ v: 'Periode: ' + label, s: 7 }],
+    [{ v: 'Diunduh: ' + new Date().toLocaleString('id-ID', { dateStyle: 'long', timeStyle: 'short' }) + ' · Penanggung jawab: ' + namaPJ(), s: 7 }],
+    [],
+    ['No', 'Tanggal', 'Kategori', 'Keterangan', 'Penyetor / Penerima', 'Pemasukan (Rp)', 'Pengeluaran (Rp)', 'Saldo (Rp)'].map((v) => ({ v, s: 1 }))
+  ];
+  if (periode !== 'all') rows.push([{ v: '', s: 4 }, { v: '', s: 4 }, { v: 'Saldo awal periode', s: 4 }, { v: '', s: 4 }, { v: '', s: 4 }, { v: '', s: 4 }, { v: '', s: 4 }, N(saldoAwal, 6)]);
+  let masuk = 0, keluar = 0;
+  const perKat = {};
+  isi.forEach((t, i) => {
+    const m = t.tipe === 'Masuk';
+    saldo += m ? t.nominal : -t.nominal;
+    if (m) masuk += t.nominal; else keluar += t.nominal;
+    const k = katOf(t.kategoriId).nama;
+    const key = t.tipe + '|' + k;
+    perKat[key] = perKat[key] || { tipe: t.tipe, nama: k, n: 0, sum: 0 };
+    perKat[key].n++; perKat[key].sum += t.nominal;
+    rows.push([N(i + 1, 9), { v: t.tanggal, t: 'd' }, k, t.keterangan || '', t.pihak || '',
+      m ? N(t.nominal, 8) : { v: '', s: 2 }, m ? { v: '', s: 2 } : N(t.nominal, 9), N(saldo, 2)]);
+  });
+  rows.push([{ v: '', s: 4 }, { v: '', s: 4 }, { v: 'JUMLAH', s: 4 }, { v: isi.length + ' transaksi', s: 4 }, { v: '', s: 4 }, N(masuk, 6), N(keluar, 6), N(saldo, 6)]);
+  rows.push([]);
+  rows.push([null, null, null, null, null, null, { v: 'Saldo akhir', s: 4 }, N(saldo, 6)]);
+
+  const rekap = [
+    [{ v: 'Rekap per Kategori — ' + label, s: 5 }], [],
+    ['Tipe', 'Kategori', 'Jumlah Transaksi', 'Total (Rp)'].map((v) => ({ v, s: 1 }))
+  ];
+  const daftar = Object.values(perKat).sort((a, b) => (a.tipe === b.tipe ? b.sum - a.sum : a.tipe === 'Masuk' ? -1 : 1));
+  ['Masuk', 'Keluar'].forEach((tp) => {
+    const grup = daftar.filter((x) => x.tipe === tp);
+    grup.forEach((x) => rekap.push([tp === 'Masuk' ? 'Pemasukan' : 'Pengeluaran', x.nama, N(x.n, 9), N(x.sum, tp === 'Masuk' ? 8 : 9)]));
+    rekap.push([{ v: 'Total ' + (tp === 'Masuk' ? 'Pemasukan' : 'Pengeluaran'), s: 4 }, { v: '', s: 4 },
+      N(grup.reduce((a, x) => a + x.n, 0), 6), N(grup.reduce((a, x) => a + x.sum, 0), 6)]);
+    rekap.push([]);
+  });
+  rekap.push([{ v: 'Saldo akhir', s: 4 }, { v: '', s: 4 }, { v: '', s: 4 }, N(saldo, 6)]);
+
+  return Xlsx.build([
+    { name: 'Laporan', rows, cols: [6, 13, 24, 42, 24, 16, 16, 16], freezeRow: 5, merges: ['A1:H1', 'A2:H2', 'A3:H3'] },
+    { name: 'Rekap Kategori', rows: rekap, cols: [14, 32, 17, 17], merges: ['A1:D1'] }
+  ]);
+}
 
 // ============================================================================
 // PENGATURAN
