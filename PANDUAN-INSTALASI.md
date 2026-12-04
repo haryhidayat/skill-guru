@@ -73,6 +73,25 @@ Aplikasi ini terdiri dari dua bagian:
 - [ ] Matikan data seluler lalu Simpan → muncul "Belum tersimpan", isian tetap ada; nyalakan → **Coba Lagi** → tersimpan sekali (tidak dobel).
 - [ ] Chrome DevTools (F12) → tab Console: tidak ada error CORS.
 
+## 6. Pasang sebagai aplikasi Android
+
+Aplikasi ini sudah berupa **PWA** (`manifest.webmanifest` + `sw.js`), jadi ada dua cara:
+
+**A. Tanpa APK (paling mudah).** Buka link aplikasi di **Chrome** HP → menu **⋮** → **Instal aplikasi** / **Tambahkan ke layar utama**. Ikon SKIL Guru muncul di layar HP dan terbuka tanpa bilah alamat.
+
+**B. File APK lewat PWABuilder.**
+1. Pastikan versi terbaru sudah tayang di GitHub Pages.
+2. Buka <https://www.pwabuilder.com> → tempel URL GitHub Pages → **Start**.
+3. **Package for stores** → **Android** → **Generate Package** → unduh ZIP.
+4. Isi ZIP:
+   - **`.apk`**: kirim ke HP lalu pasang (izinkan *Instal dari sumber tak dikenal*).
+   - **`.aab`**: hanya untuk diunggah ke Google Play.
+   - **`signing.keystore` + `signing-key-info.txt`**: ⚠️ **simpan baik-baik dan jangan di-push ke repo publik**. Keduanya diperlukan untuk membuat versi APK berikutnya.
+   - **`assetlinks.json`**: taruh di repo sebagai `.well-known/assetlinks.json` supaya APK tampil tanpa bilah alamat browser. Ini hanya berfungsi jika situs berada di akar domain (mis. domain sendiri). Di alamat `USERNAME.github.io/NAMA-REPO/` file ini harus ditaruh di repo `USERNAME.github.io`.
+
+> APK hanya "membungkus" situs GitHub Pages. Perubahan kode cukup di-push seperti biasa, dan aplikasi di HP ikut ter-update tanpa membuat APK baru. Link Kepsek (`?k=...`) tetap terbuka di browser, dan itu tidak masalah.
+> Bila menambah file JS/CSS baru, tambahkan juga ke daftar `CORE` di `sw.js` dan naikkan `CACHE_VERSION`.
+
 ## Pemecahan masalah
 
 | Gejala | Penyebab & solusi |

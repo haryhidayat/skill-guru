@@ -6,3 +6,7 @@ docs/
 
 # Kode backend Apps Script — disalin manual ke editor GAS, tidak di repo publik
 backend/
+
+# Kunci tanda tangan APK dari PWABuilder — rahasia, jangan di-push
+*.keystore
+signing-key-info.txt

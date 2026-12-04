@@ -20,6 +20,8 @@ js/demo.js          # server tiruan untuk Mode Demo (GAS_URL kosong)
 js/screens.js       # Beranda, Riwayat, Struk, Laporan, Pengaturan, Kategori
 js/forms.js         # lembar bawah, form transaksi & kategori
 js/app.js           # router, sesi, tema, layar PIN
+manifest.webmanifest # PWA: nama, ikon, warna (syarat APK/instal)
+sw.js               # service worker (offline & bisa dipasang)
 PANDUAN-INSTALASI.md
 ```
 
