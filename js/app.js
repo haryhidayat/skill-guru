@@ -334,12 +334,13 @@ const Pin = {
       : wajib ? 'Demi keamanan kas, ganti PIN awal dengan PIN pilihan Anda sendiri (4–6 angka).' : 'PIN dipakai setiap kali masuk sebagai Admin.';
 
     fill(screen, 
-      h('div', { class: 'pin-logo' }, icon(mode === 'login' ? 'lock' : 'key')),
+      h('img', { class: 'pin-logo-img', src: APP_CONFIG.LOGO, alt: 'Logo ' + APP_CONFIG.SCHOOL_NAME, width: '88', height: '88' }),
       h('div', { class: 'brand' }, 'SKIL', h('b', null, 'Guru')),
       h('p', { class: 'lead' }, lead),
       Api.isDemo && mode === 'login' ? h('div', { class: 'pantau-pill demo-pill' }, icon('info'), 'Mode Demo — PIN: 1234') : null,
       title, dots, hidden, msg, keypad, submit, cancel,
-      mode === 'login' ? h('p', { class: 'pin-foot' }, 'Lupa PIN? Reset lewat editor Apps Script (fungsi resetPinKeAwal).') : null);
+      mode === 'login' ? h('p', { class: 'pin-foot' }, 'Lupa PIN? Reset lewat editor Apps Script (fungsi resetPinKeAwal).') : null,
+      mode === 'login' ? h('p', { class: 'credit on-dark' }, APP_CONFIG.SCHOOL_NAME + ' · Dibuat dengan ', h('span', { class: 'heart' }, '♥'), ' oleh ', h('b', null, APP_CONFIG.PEMBUAT)) : null);
     draw();
   }
 };

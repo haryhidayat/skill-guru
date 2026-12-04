@@ -12,7 +12,9 @@ const APP_CONFIG = {
   APP_FULL_NAME: 'Sedekah Kilat Guru',
   SCHOOL_NAME: 'SDIT Al-Multazam',
   ADMIN_NAME: 'Bu Rina',
-  VERSION: '2.0.0',
+  VERSION: '2.1.0',
+  PEMBUAT: 'Hary Hidayat',
+  LOGO: 'img/logo.png',
 
   FOTO: { MAX_WIDTH: 1080, QUALITY: 0.7 },
   REQUEST_TIMEOUT_MS: 45000

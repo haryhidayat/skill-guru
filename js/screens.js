@@ -86,7 +86,9 @@ Screens.beranda = function () {
 
   const header = h('header', { class: 'hdr hdr-home' },
     h('div', { class: 'hdr-row' },
-      h('div', { class: 'brand' }, 'SKIL', h('b', null, 'Guru')),
+      h('div', { class: 'brand-wrap' },
+        h('img', { class: 'logo', src: APP_CONFIG.LOGO, alt: 'Logo ' + APP_CONFIG.SCHOOL_NAME, width: '40', height: '40' }),
+        h('div', null, h('div', { class: 'brand' }, 'SKIL', h('b', null, 'Guru')), h('small', { class: 'brand-sub' }, APP_CONFIG.SCHOOL_NAME))),
       h('div', { class: 'hdr-actions' }, themeBtn(), refreshBtn())),
     h('div', { class: 'greet' }, h('small', null, Fmt.sapaan() + ','), h('h1', null, nama)),
     statusPills());
@@ -112,16 +114,34 @@ Screens.beranda = function () {
         quickItems.map(([ic, label, fn]) => h('button', { type: 'button', class: 'quick-btn', onclick: fn },
           h('span', { class: 'bubble' }, icon(ic)), label)))));
 
-  const bulanNama = new Date().toLocaleDateString('id-ID', { month: 'long', year: 'numeric' });
+  // Ringkasan per bulan — bisa mundur/maju dengan tombol ‹ ›
+  const blnIni = Fmt.hariIni().slice(0, 7);
+  const trxAll = (d && d.transaksi) || [];
+  const blnAwal = trxAll.length ? trxAll[trxAll.length - 1].tanggal.slice(0, 7) : blnIni;
+  const geserBulan = (ym, n) => { const [y, m] = ym.split('-').map(Number); const t = new Date(y, m - 1 + n, 1); return t.getFullYear() + '-' + String(t.getMonth() + 1).padStart(2, '0'); };
+  let bln = State.bulanBeranda || blnIni;
+  if (bln > blnIni) bln = blnIni;
+  if (bln < blnAwal) bln = blnAwal;
+  const rek = { masuk: 0, keluar: 0, n: 0 };
+  trxAll.forEach((t) => { if (t.tanggal.startsWith(bln)) { rek.n++; if (t.tipe === 'Masuk') rek.masuk += t.nominal; else rek.keluar += t.nominal; } });
+  const keBulan = (n) => { State.bulanBeranda = geserBulan(bln, n); render(); };
+  const bukaRiwayat = (tipe) => { State.filter = { q: '', tipe, kat: 'all', bulan: bln }; go('#/riwayat'); };
+  const bulanNama = Fmt.parse(bln + '-01').toLocaleDateString('id-ID', { month: 'long', year: 'numeric' });
+  const skel = () => h('div', { class: 'skel', style: { height: '22px', marginTop: '8px' } });
   const mini = h('section', { class: 'section' },
-    h('div', { class: 'section-head' }, h('h2', null, 'Bulan Ini'), h('span', { class: 'hint', style: { margin: 0 } }, bulanNama)),
+    h('div', { class: 'section-head' }, h('h2', null, bln === blnIni ? 'Bulan Ini' : 'Ringkasan Bulan'),
+      h('div', { class: 'month-nav' },
+        h('button', { type: 'button', class: 'icon-btn sm', 'aria-label': 'Bulan sebelumnya', disabled: !d || bln <= blnAwal, onclick: () => keBulan(-1) }, icon('chevron-left')),
+        h('span', { class: 'month-label', 'aria-live': 'polite' }, bulanNama),
+        h('button', { type: 'button', class: 'icon-btn sm', 'aria-label': 'Bulan berikutnya', disabled: !d || bln >= blnIni, onclick: () => keBulan(1) }, icon('chevron-right')))),
     h('div', { class: 'mini-grid' },
-      h('div', { class: 'card mini' },
+      h('button', { type: 'button', class: 'card mini', disabled: !d, onclick: () => bukaRiwayat('Masuk') },
         h('div', { class: 'mini-label' }, h('span', { class: 'dot dot-in' }, icon('arrow-in')), 'Uang Masuk'),
-        s ? h('div', { class: 'mini-value num in' }, State.hide ? '••••' : Fmt.rupiah(s.bulanIni.masuk)) : h('div', { class: 'skel', style: { height: '22px', marginTop: '8px' } })),
-      h('div', { class: 'card mini' },
+        d ? h('div', { class: 'mini-value num in' }, State.hide ? '••••' : Fmt.rupiah(rek.masuk)) : skel()),
+      h('button', { type: 'button', class: 'card mini', disabled: !d, onclick: () => bukaRiwayat('Keluar') },
         h('div', { class: 'mini-label' }, h('span', { class: 'dot dot-out' }, icon('arrow-out')), 'Pengeluaran'),
-        s ? h('div', { class: 'mini-value num out' }, State.hide ? '••••' : Fmt.rupiah(s.bulanIni.keluar)) : h('div', { class: 'skel', style: { height: '22px', marginTop: '8px' } }))));
+        d ? h('div', { class: 'mini-value num out' }, State.hide ? '••••' : Fmt.rupiah(rek.keluar)) : skel())),
+    d ? h('p', { class: 'hint month-hint' }, rek.n ? rek.n + ' transaksi · selisih ' + (State.hide ? '••••' : Fmt.rupiah(rek.masuk - rek.keluar)) + ' · ketuk kartu untuk melihat rinciannya' : 'Tidak ada transaksi di bulan ini.') : null);
 
   let recentBody;
   if (!d && State.error) recentBody = errorBox();
@@ -410,7 +430,8 @@ Screens.pengaturan = function () {
       h('div', { class: 'card menu' }, item('refresh', 'Reset Data Demo', 'Kembalikan data contoh & PIN 1234', () => { DemoServer.reset(); Session.clear(); location.hash = ''; location.reload(); }))));
   }
 
-  sections.push(h('p', { class: 'app-info' }, APP_CONFIG.APP_FULL_NAME + ' · ' + APP_CONFIG.SCHOOL_NAME, h('br'), 'Versi ' + APP_CONFIG.VERSION + (Api.isDemo ? ' · Mode Demo' : '')));
+  sections.push(h('p', { class: 'app-info' }, APP_CONFIG.APP_FULL_NAME + ' · ' + APP_CONFIG.SCHOOL_NAME, h('br'), 'Versi ' + APP_CONFIG.VERSION + (Api.isDemo ? ' · Mode Demo' : '')),
+    h('p', { class: 'credit' }, 'Dibuat dengan ', h('span', { class: 'heart', 'aria-label': 'cinta' }, '♥'), ' oleh ', h('b', null, APP_CONFIG.PEMBUAT)));
   return sections;
 };
 
