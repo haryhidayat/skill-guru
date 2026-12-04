@@ -1,0 +1,10 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "app.vercel.skill_guru_eight.twa",
+      "sha256_cert_fingerprints": ["78:AE:9D:73:A3:B3:46:F5:42:70:4D:52:14:57:66:D9:8F:F5:11:84:CA:D3:C6:DE:DD:C9:7E:0C:EF:5C:D9:15"]
+    }
+  }
+]
