@@ -13,7 +13,7 @@ const APP_CONFIG = {
   SCHOOL_NAME: 'SDIT Al-Multazam',
   ADMIN_NAME: 'Bu Rina',
   VERSION: '2.1.0',
-  PEMBUAT: 'Hary Hidayat',
+  PEMBUAT: '@haryhidayat',
   LOGO: 'img/logo.png',
 
   FOTO: { MAX_WIDTH: 1080, QUALITY: 0.7 },

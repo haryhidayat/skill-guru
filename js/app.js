@@ -340,7 +340,7 @@ const Pin = {
       Api.isDemo && mode === 'login' ? h('div', { class: 'pantau-pill demo-pill' }, icon('info'), 'Mode Demo — PIN: 1234') : null,
       title, dots, hidden, msg, keypad, submit, cancel,
       mode === 'login' ? h('p', { class: 'pin-foot' }, 'Lupa PIN? Reset lewat editor Apps Script (fungsi resetPinKeAwal).') : null,
-      mode === 'login' ? h('p', { class: 'credit on-dark' }, APP_CONFIG.SCHOOL_NAME + ' · Dibuat dengan ', h('span', { class: 'heart' }, '♥'), ' oleh ', h('b', null, APP_CONFIG.PEMBUAT)) : null);
+      mode === 'login' ? h('p', { class: 'credit on-dark' }, 'Dikembangkan oleh ', h('b', null, APP_CONFIG.PEMBUAT)) : null);
     draw();
   }
 };

@@ -431,7 +431,7 @@ Screens.pengaturan = function () {
   }
 
   sections.push(h('p', { class: 'app-info' }, APP_CONFIG.APP_FULL_NAME + ' · ' + APP_CONFIG.SCHOOL_NAME, h('br'), 'Versi ' + APP_CONFIG.VERSION + (Api.isDemo ? ' · Mode Demo' : '')),
-    h('p', { class: 'credit' }, 'Dibuat dengan ', h('span', { class: 'heart', 'aria-label': 'cinta' }, '♥'), ' oleh ', h('b', null, APP_CONFIG.PEMBUAT)));
+    h('p', { class: 'credit' }, 'Dikembangkan oleh ', h('b', null, APP_CONFIG.PEMBUAT)));
   return sections;
 };
 
