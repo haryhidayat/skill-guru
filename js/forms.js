@@ -121,7 +121,7 @@ const FormTrx = {
       h('label', { class: 'label', for: 'f-nominal' }, 'Nominal', h('span', null, 'wajib')),
       h('div', { class: 'money' }, h('span', { class: 'prefix', 'aria-hidden': 'true' }, 'Rp'), els.nominal),
       els.terbilang,
-      h('div', { class: 'quick-amt' }, [50000, 100000, 150000].map((v) => h('button', { type: 'button', onclick: () => setNominal(f.nominal + v) }, '+' + v / 1000 + 'rb')),
+      h('div', { class: 'quick-amt' }, [50000, 100000, 150000, 200000].map((v) => h('button', { type: 'button', onclick: () => setNominal(v) }, Fmt.rupiah(v))),
         h('button', { type: 'button', onclick: () => setNominal(0) }, 'Hapus')),
       h('div', { class: 'field-error' }, 'Nominal harus lebih dari 0.'));
 
@@ -359,6 +359,45 @@ const KatForm = {
         h('div', { class: 'field' }, h('div', { class: 'label' }, 'Ikon'), iconGrid),
         h('div', { class: 'field' }, h('div', { class: 'label' }, 'Warna'), colorGrid),
         h('div', { class: 'field' }, h('div', { class: 'label' }, 'Pratinjau'), preview)),
+      foot: btn
+    });
+  }
+};
+
+// ============================================================================
+// FORM PENANGGUNG JAWAB (ganti nama saat pergantian Ketua SKIL)
+// ============================================================================
+const ProfilForm = {
+  open() {
+    const input = h('input', { class: 'input', id: 'p-nama', maxlength: '40', autocomplete: 'off', autofocus: true,
+      value: namaPJ(), placeholder: 'Contoh: Bu Rina', enterkeyhint: 'done' });
+    const fNama = h('div', { class: 'field' },
+      h('label', { class: 'label', for: 'p-nama' }, 'Nama Penanggung Jawab'), input,
+      h('div', { class: 'field-error' }, 'Nama minimal 2 huruf.'));
+    const btn = h('button', { type: 'button', class: 'btn btn-primary btn-block' }, icon('check'), 'Simpan');
+    const simpan = async () => {
+      const nama = input.value.replace(/\s+/g, ' ').trim();
+      if (nama.length < 2) { fNama.classList.add('invalid'); input.focus(); return; }
+      if (nama === namaPJ()) { Sheet.close(); return; }
+      btn.disabled = true; fill(btn, h('span', { class: 'spinner' }), 'Menyimpan…');
+      try {
+        const res = await Api.saveProfil(nama);
+        State.data.pengurus = res.data.pengurus;
+        toast(res.message || 'Tersimpan.');
+        await Sheet.close();
+        render();
+      } catch (err) {
+        if (err.code === 'AUTH') { Sheet.close(); App.authFailed(err.message); return; }
+        toast(err.message, 'error');
+        btn.disabled = false; fill(btn, icon('refresh'), 'Coba Lagi');
+      }
+    };
+    btn.addEventListener('click', simpan);
+    input.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); simpan(); } });
+    Sheet.open({
+      title: 'Penanggung Jawab',
+      body: h('div', null, fNama,
+        h('p', { class: 'hint' }, 'Nama ini tampil di sapaan Beranda. Ganti jika Ketua SKIL berganti. PIN tidak ikut berubah — serahkan PIN ke pengurus baru atau ganti PIN di menu Ganti PIN.')),
       foot: btn
     });
   }

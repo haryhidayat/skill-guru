@@ -67,5 +67,6 @@ const Api = {
   deleteTransaction(id) { return this.call('deleteTransaction', { id }); },
   saveKategori(kategori) { return this.call('saveKategori', { kategori }); },
   changePin(pinLama, pinBaru) { return this.call('changePin', { pinLama, pinBaru }); },
-  resetKepsekLink() { return this.call('resetKepsekLink'); }
+  resetKepsekLink() { return this.call('resetKepsekLink'); },
+  saveProfil(pengurus) { return this.call('saveProfil', { pengurus }); }
 };

@@ -92,7 +92,7 @@ const DemoServer = (() => {
       else { s.totalKeluar += t.nominal; if (ini) s.bulanIni.keluar += t.nominal; }
     });
     s.saldo = s.totalMasuk - s.totalKeluar;
-    return { sekolah: APP_CONFIG.SCHOOL_NAME, versi: APP_CONFIG.VERSION, summary: s, kategori: db.kategori, transaksi: trx, peran, wajibGantiPin: peran === 'admin' && db.wajibGanti, kepsekToken: peran === 'admin' ? db.k : undefined };
+    return { sekolah: APP_CONFIG.SCHOOL_NAME, versi: APP_CONFIG.VERSION, summary: s, kategori: db.kategori, transaksi: trx, peran, wajibGantiPin: peran === 'admin' && db.wajibGanti, kepsekToken: peran === 'admin' ? db.k : undefined, pengurus: db.pj || APP_CONFIG.ADMIN_NAME };
   }
 
   async function handle(body) {
@@ -155,6 +155,12 @@ const DemoServer = (() => {
         case 'resetKepsekLink': {
           db.k = 'demo' + Math.random().toString(36).slice(2, 8); save(db);
           return { success: true, message: 'Link Kepsek baru dibuat. Link lama tidak berlaku.', data: { k: db.k } };
+        }
+        case 'saveProfil': {
+          const nama = String(d.pengurus || '').replace(/\s+/g, ' ').trim();
+          if (nama.length < 2 || nama.length > 40) return fail('Nama penanggung jawab harus 2–40 huruf.', 'VALIDASI');
+          db.pj = nama; save(db);
+          return { success: true, message: 'Nama penanggung jawab disimpan.', data: { pengurus: nama } };
         }
         default: return fail('Aksi tidak dikenal.', 'BAD_REQUEST');
       }

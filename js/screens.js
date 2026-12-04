@@ -77,11 +77,12 @@ function errorBox() {
 // BERANDA
 // ============================================================================
 const Screens = {};
+const namaPJ = () => (State.data && State.data.pengurus) || APP_CONFIG.ADMIN_NAME;
 
 Screens.beranda = function () {
   const d = State.data;
   const s = d && d.summary;
-  const nama = isAdmin() ? APP_CONFIG.ADMIN_NAME : 'Bapak/Ibu Kepala Sekolah';
+  const nama = isAdmin() ? namaPJ() : 'Bapak/Ibu Kepala Sekolah';
 
   const header = h('header', { class: 'hdr hdr-home' },
     h('div', { class: 'hdr-row' },
@@ -384,6 +385,7 @@ Screens.pengaturan = function () {
     sections.push(h('section', { class: 'section' },
       h('div', { class: 'section-head' }, h('h2', null, 'Kelola')),
       h('div', { class: 'card menu' },
+        item('users', 'Penanggung Jawab', namaPJ() + ' · ketuk untuk mengganti', () => ProfilForm.open()),
         item('tag', 'Kelola Kategori', 'Tambah, ubah, urutkan kategori', () => go('#/kategori')),
         item('key', 'Ganti PIN', 'PIN untuk masuk sebagai Admin', () => Pin.show({ mode: 'ganti' })))));
 
