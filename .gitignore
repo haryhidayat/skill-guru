@@ -1,2 +1,5 @@
 # Data migrasi berisi data pribadi guru — jangan di-push ke repo publik
 migrasi/
+
+# Dokumen PRD berisi info internal — tidak di-push ke repo publik
+docs/
