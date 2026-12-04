@@ -115,7 +115,6 @@ const App = {
       State.error = '';
       App.indexKategori();
       if (showToast) toast('Data diperbarui.');
-      if (State.peran === 'admin' && res.data.wajibGantiPin) { State.loading = false; Pin.show({ mode: 'ganti', wajib: true }); return; }
     } catch (err) {
       if (err.code === 'AUTH') { State.loading = false; App.authFailed(err.message); return; }
       State.error = err.message;
@@ -244,7 +243,7 @@ const Pin = {
     const draw = () => {
       const s = steps[step];
       title.textContent = judul[s];
-      fill(dots, ...Array.from({ length: Math.max(4, Math.min(6, digits.length + (digits.length < 6 ? 1 : 0))) }, (_, i) => h('i', { class: i < digits.length ? 'on' : '' })));
+      fill(dots, ...Array.from({ length: 4 }, (_, i) => h('i', { class: i < digits.length ? 'on' : '' })));
       hidden.textContent = digits.length + ' angka dimasukkan';
       submit.disabled = digits.length < 4 || busy;
       fill(submit, busy ? h('span', { class: 'spinner' }) : null, busy ? 'Memeriksa…' : (s === 'login' ? 'Masuk' : s === 'ulang' ? 'Simpan PIN' : 'Lanjut'));
@@ -259,9 +258,10 @@ const Pin = {
     const press = (d) => {
       if (busy) return;
       if (d === 'del') digits = digits.slice(0, -1);
-      else if (digits.length < 6) digits += d;
+      else if (digits.length < 4) digits += d;
       if (msg.textContent && d !== 'del') { msg.textContent = ''; }
       draw();
+      if (digits.length === 4 && d !== 'del') setTimeout(kirim, 120); // 4 angka → langsung diproses
     };
 
     const kirim = async () => {
@@ -275,15 +275,12 @@ const Pin = {
           State.pinLama = digits;
           busy = false;
           cleanup();
-          if (res.data.wajibGantiPin) { Pin.show({ mode: 'ganti', wajib: true }); return; }
           App.showApp(); App.loadData();
         } catch (err) { busy = false; salah(err.message); }
         return;
       }
       if (s === 'lama') { State.pinLama = digits; step++; digits = ''; msg.textContent = ''; draw(); return; }
       if (s === 'baru') {
-        if (digits === '1234') return salah('PIN baru tidak boleh 1234. Pilih angka lain.');
-        if (/^(\d)\1+$/.test(digits)) return salah('Terlalu mudah ditebak. Jangan pakai angka sama semua.');
         pinBaru = digits; step++; digits = ''; msg.textContent = ''; draw(); return;
       }
       if (s === 'ulang') {
@@ -331,7 +328,7 @@ const Pin = {
 
     const lead = mode === 'login'
       ? 'Khusus pengurus SKIL Guru. Kepala Sekolah cukup membuka link khusus yang dikirim pengurus.'
-      : wajib ? 'Demi keamanan kas, ganti PIN awal dengan PIN pilihan Anda sendiri (4–6 angka).' : 'PIN dipakai setiap kali masuk sebagai Admin.';
+      : 'PIN 4 angka yang dipakai setiap kali masuk sebagai Admin.';
 
     fill(screen, 
       h('img', { class: 'pin-logo-img', src: APP_CONFIG.LOGO, alt: 'Logo ' + APP_CONFIG.SCHOOL_NAME, width: '88', height: '88' }),

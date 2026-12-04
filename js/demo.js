@@ -56,7 +56,7 @@ const DemoServer = (() => {
       seq[ym] = (seq[ym] || 0) + 1;
       return { id: 'SKIL-' + ym + '-' + String(seq[ym]).padStart(3, '0'), tanggal: tgl, tipe, kategoriId: kat, nominal, pihak, keterangan: ket, urlBukti: '', status: 'Aktif' };
     });
-    return { kategori: KAT, transaksi: trx, pin: '1234', pinVersi: 1, wajibGanti: true, k: 'demo', gagal: 0, req: {} };
+    return { kategori: KAT, transaksi: trx, pin: '1234', pinVersi: 1, wajibGanti: false, k: 'demo', gagal: 0, req: {} };
   }
 
   function load() { try { return JSON.parse(localStorage.getItem(KEY)) || seed(); } catch (e) { return seed(); } }
@@ -147,8 +147,7 @@ const DemoServer = (() => {
         }
         case 'changePin': {
           if (String(d.pinLama) !== db.pin) return fail('PIN lama salah.', 'PIN_SALAH');
-          if (!/^\d{4,6}$/.test(String(d.pinBaru))) return fail('PIN baru harus 4–6 angka.', 'VALIDASI');
-          if (String(d.pinBaru) === '1234') return fail('PIN baru tidak boleh sama dengan PIN awal.', 'VALIDASI');
+          if (!/^\d{4}$/.test(String(d.pinBaru))) return fail('PIN baru harus 4 angka.', 'VALIDASI');
           db.pin = String(d.pinBaru); db.pinVersi++; db.wajibGanti = false; save(db);
           return { success: true, message: 'PIN berhasil diganti.', data: { token: 'demo-admin-' + db.pinVersi } };
         }

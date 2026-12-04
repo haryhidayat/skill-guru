@@ -17,7 +17,7 @@ Aplikasi ini terdiri dari dua bagian:
 2. Hapus isi `Code.gs` bawaan → tempel **seluruh** isi `Code.gs` yang diberikan terpisah.
 3. *(Disarankan)* ⚙️ **Setelan proyek** → centang **Tampilkan file manifes "appsscript.json"** → buka `appsscript.json` → ganti isinya dengan file `appsscript.json` yang diberikan. Ini mengatur zona waktu `Asia/Jakarta`.
 4. Pilih fungsi **`setupAppEnvironment`** di dropdown → ▶ **Jalankan** → izinkan akses Drive & Sheets.
-   - Buka **Log eksekusi**: catat **PIN awal Admin** dan token link Kepsek yang tertera.
+   - Buka **Log eksekusi**: PIN Admin awal `1234`, dan token link Kepsek tertera di sana.
    - Di Google Drive kini ada folder **📁 SKIL Guru — SDIT Al-Multazam** berisi spreadsheet database dan folder foto.
    - ⚠️ Jalankan **sekali saja**. Jika dijalankan lagi, fungsi akan menolak.
 5. **Terapkan → Deployment baru** → jenis **Aplikasi web**:
@@ -48,10 +48,10 @@ Aplikasi ini terdiri dari dua bagian:
 
 ## 3. Pemakaian pertama
 
-1. **Bu Rina** membuka link aplikasi → masukkan **PIN awal** (dari log setup) → aplikasi **mewajibkan ganti PIN** (4–6 angka, bukan PIN awal).
+1. **Bu Rina** membuka link aplikasi → masukkan **PIN 4 angka** (awal: `1234`). PIN bisa diganti kapan saja di **Pengaturan → Ganti PIN**.
 2. **Pengaturan → Salin Link Kepsek** → kirim lewat WhatsApp ke Kepala Sekolah. Link ini membuka aplikasi **tanpa PIN** dan **hanya bisa melihat**.
 3. Jika link Kepsek tersebar ke orang lain: **Pengaturan → Buat Link Baru** (link lama langsung mati).
-4. Lupa PIN: buka editor Apps Script → jalankan **`resetPinKeAwal`** → masuk lagi dengan PIN awal lalu ganti.
+4. Lupa PIN: buka editor Apps Script → jalankan **`resetPinKeAwal`** → PIN kembali ke `1234`.
 
 ---
 
@@ -67,7 +67,7 @@ Aplikasi ini terdiri dari dua bagian:
 ## 5. Uji cepat setelah online
 
 - [ ] Buka link biasa → hanya muncul layar PIN.
-- [ ] Masuk dengan PIN → wajib ganti PIN.
+- [ ] Masuk dengan PIN 4 angka → langsung ke Beranda.
 - [ ] Catat 1 pengeluaran + foto → muncul struk, saldo berkurang, baris baru ada di sheet **Transaksi**, foto ada di folder Drive.
 - [ ] Buka link Kepsek di HP lain → data tampil, tidak ada tombol ＋ / Ubah / Hapus.
 - [ ] Matikan data seluler lalu Simpan → muncul "Belum tersimpan", isian tetap ada; nyalakan → **Coba Lagi** → tersimpan sekali (tidak dobel).
