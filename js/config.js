@@ -6,7 +6,7 @@
  *          Jika dikosongkan, aplikasi berjalan dalam MODE DEMO (data contoh di browser).
  */
 const APP_CONFIG = {
-  GAS_URL: '',
+  GAS_URL: 'https://script.google.com/macros/s/AKfycbz6NOh3TQng5GMb3UBsJ2kTeXYE4-Nq5HKWkzd2uANl3hiKRTpgs0EgWnWYfKjsFU3P2g/exec',
 
   APP_NAME: 'SKIL Guru',
   APP_FULL_NAME: 'Sedekah Kilat Guru',
